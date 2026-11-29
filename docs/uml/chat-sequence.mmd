@@ -1,0 +1,38 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Microsoft YaHei, PingFang SC, sans-serif','primaryColor':'#eef2ff','primaryTextColor':'#0f172a','primaryBorderColor':'#4f46e5','lineColor':'#64748b'}}}%%
+sequenceDiagram
+  autonumber
+  actor U as 用户
+  participant V as Vue 对话工作台
+  participant N as Nginx / Vite
+  participant G as 网关 :9080
+  participant C as ChatController
+  participant S as ChatService
+  participant P as RulePlanner
+  participant K as KnowledgeService
+  participant T as ToolRegistryService
+  participant M as ModelGateway
+
+  U->>V: 输入问题并发送
+  V->>N: POST /api/v1/chat/stream（Bearer Token）
+  N->>G: 反向代理
+  G->>C: 按 /chat 域转发（微服务版）
+  Note over G,C: 单体版由 8088 直接到达 Controller
+  C-->>V: SSE event:meta（traceId / conversationId）
+  S->>P: plan(question, context)
+  P-->>S: 意图 / 复杂度 / 步骤
+  S-->>V: event:plan
+  S->>K: 混合检索（向量 + BM25 + RRF）
+  K-->>S: Top-K 片段与引用
+  S-->>V: event:memory / event:prompt
+  opt 需要工具
+    S->>T: invoke(tool, args)
+    T-->>S: ToolResult / 待审批
+  end
+  S->>M: chat(messages)
+  loop 流式生成
+    M-->>S: token 片段
+    S-->>V: event:delta
+  end
+  S-->>V: event:usage
+  S-->>V: event:done（引用 / 用量 / 轨迹）
+  V->>U: 渲染回答、引用与轨迹

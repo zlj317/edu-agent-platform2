@@ -1,0 +1,12 @@
+# Docker 构建上下文裁剪（构建上下文为仓库根目录）
+**/node_modules
+**/dist
+**/target
+**/data
+.run
+.screenshots
+.git
+.idea
+.vscode
+docs
+*.log

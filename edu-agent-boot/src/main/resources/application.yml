@@ -1,0 +1,121 @@
+# =============================================================
+# 单体版后端（edu-agent-boot）运行配置
+# 默认 profile：mysql（本机 127.0.0.1:3306/eduagent）
+# 可切换 profile：h2（本地文件库，便于离线演示）
+# =============================================================
+
+# Web 容器配置
+server:
+  # 单体后端监听端口，Nginx 将 /api/ 反向代理至此
+  port: 8088
+  compression:
+    # 开启响应压缩，降低 JSON 与静态数据体积
+    enabled: true
+  servlet:
+    encoding:
+      # 统一字符集，避免中文响应乱码
+      charset: UTF-8
+      enabled: true
+      # 强制覆盖请求与响应的编码声明
+      force: true
+
+spring:
+  application:
+    # 服务名，用于日志与容器编排中的服务标识
+    name: edu-agent-boot
+  profiles:
+    # 未显式指定时使用 mysql
+    default: mysql
+  threads:
+    virtual:
+      # 启用虚拟线程，降低同步 IO 场景的线程占用
+      enabled: true
+  data:
+    redis:
+      # 本机 Redis
+      host: localhost
+      port: 6379
+      # 命令超时，避免 Redis 卡顿时长时间阻塞请求线程
+      timeout: 2s
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    # 下划线列名自动映射为驼峰属性
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      # 主键由业务显式指定（如 U-1001）
+      id-type: input
+      # 逻辑删除字段与取值
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 运维端点：暴露健康、信息、指标与 Prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      # 展示各组件健康明细，便于排查
+      show-details: always
+
+# 日志级别：默认 info
+logging:
+  level:
+    root: info
+    com.eduagent: info
+
+---
+# ============================ MySQL 主库 ============================
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    # 本机 MySQL 5.7 库 eduagent
+    url: jdbc:mysql://127.0.0.1:3306/eduagent?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  sql:
+    init:
+      # 启动时执行建表脚本（脚本内均为 IF NOT EXISTS，可重复执行）
+      mode: always
+      # 依次执行系统、Agent、知识库、对话与教学模块建表脚本
+      schema-locations: classpath:db/schema-mysql.sql,classpath:db/schema-agent-mysql.sql,classpath:db/schema-knowledge-mysql.sql,classpath:db/schema-chat-mysql.sql,classpath:db/schema-teaching-mysql.sql,classpath:db/schema-govern-mysql.sql
+      encoding: UTF-8
+
+eduagent:
+  mybatis:
+    # MySQL 分页方言
+    db-type: MYSQL
+
+---
+# ============================ H2 演示库 ============================
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    # H2 文件库：MODE=MySQL 兼容 MySQL 语法；DATABASE_TO_LOWER 统一小写标识符；
+    # NON_KEYWORDS 把 SYSTEM_USER 从关键字中排除，使 system_user 表名可直接使用
+    url: jdbc:h2:file:./data/eduagent;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE;NON_KEYWORDS=SYSTEM_USER
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+      # 依次执行系统、Agent、知识库、对话与教学模块建表脚本
+      schema-locations: classpath:db/schema-h2.sql,classpath:db/schema-agent-h2.sql,classpath:db/schema-knowledge-h2.sql,classpath:db/schema-chat-h2.sql,classpath:db/schema-teaching-h2.sql,classpath:db/schema-govern-h2.sql
+      encoding: UTF-8
+
+eduagent:
+  mybatis:
+    # H2 分页方言
+    db-type: H2

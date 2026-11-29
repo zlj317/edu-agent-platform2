@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- 统一 Maven 工程：框架层、业务模块、单体入口与微服务入口统一构建 -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+
+  <groupId>com.eduagent</groupId>
+  <artifactId>edu-agent-platform</artifactId>
+  <version>1.0.0</version>
+  <packaging>pom</packaging>
+  <name>EduAgent Platform</name>
+  <description>企业级教育 AI Agent 平台（Java 21 / Spring Boot 4.2.0 / 芋道模块化分层，单体与微服务共用一套模块代码）</description>
+
+  <!--
+    目录规范：
+    - edu-agent-common / edu-agent-framework：单体与微服务共用的基础层
+    - module/edu-agent-module-xxx：业务模块总目录，内含 -api（契约）与 -server（五层实现 + 微服务启动入口）
+    - edu-agent-boot：单体启动入口，依赖全部 -server 模块
+    - edu-agent-gateway：微服务统一网关入口
+  -->
+  <modules>
+    <module>edu-agent-common</module>
+    <module>edu-agent-framework</module>
+    <module>module/edu-agent-module-system</module>
+    <module>module/edu-agent-module-agent</module>
+    <module>module/edu-agent-module-knowledge</module>
+    <module>module/edu-agent-module-chat</module>
+    <module>module/edu-agent-module-govern</module>
+    <module>module/edu-agent-module-teaching</module>
+    <module>edu-agent-boot</module>
+    <module>edu-agent-gateway</module>
+  </modules>
+
+  <properties>
+    <java.version>21</java.version>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    <edu-agent.version>1.0.0</edu-agent.version>
+    <spring-cloud.version>2026.0.0</spring-cloud.version>
+    <mybatis-plus.version>3.5.18</mybatis-plus.version>
+    <dm.driver.version>8.1.3.140</dm.driver.version>
+    <nacos-client.version>2.5.1</nacos-client.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!-- Spring Cloud BOM，与 Spring Boot 4.2 匹配 -->
+      <dependency>
+        <groupId>org.springframework.cloud</groupId>
+        <artifactId>spring-cloud-dependencies</artifactId>
+        <version>${spring-cloud.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- MyBatis-Plus BOM -->
+      <dependency>
+        <groupId>com.baomidou</groupId>
+        <artifactId>mybatis-plus-bom</artifactId>
+        <version>${mybatis-plus.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <!-- 达梦 DM8 驱动 -->
+      <dependency>
+        <groupId>com.dameng</groupId>
+        <artifactId>DmJdbcDriver18</artifactId>
+        <version>${dm.driver.version}</version>
+      </dependency>
+      <!-- Nacos 客户端 -->
+      <dependency>
+        <groupId>com.alibaba.nacos</groupId>
+        <artifactId>nacos-client</artifactId>
+        <version>${nacos-client.version}</version>
+      </dependency>
+      <!-- 共用基础层 -->
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-common</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-framework</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <!-- 业务模块：api 契约与 server 实现 -->
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-system-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-system-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-agent-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-agent-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-knowledge-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-knowledge-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-chat-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-chat-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-govern-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-govern-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-teaching-api</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.eduagent</groupId>
+        <artifactId>edu-agent-module-teaching-server</artifactId>
+        <version>${edu-agent.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <configuration>
+            <release>${maven.compiler.release}</release>
+            <parameters>true</parameters>
+            <encoding>UTF-8</encoding>
+          </configuration>
+        </plugin>
+        <plugin>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-maven-plugin</artifactId>
+        </plugin>
+      </plugins>
+    </pluginManagement>
+  </build>
+</project>

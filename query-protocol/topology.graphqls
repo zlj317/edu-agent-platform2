@@ -1,0 +1,153 @@
+# Licensed to the Apache Software Foundation (ASF) under one
+# or more contributor license agreements.  See the NOTICE file
+# distributed with this work for additional information
+# regarding copyright ownership.  The ASF licenses this file
+# to you under the Apache License, Version 2.0 (the
+# "License"); you may not use this file except in compliance
+# with the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# The overview topology of the whole application cluster or services,
+type Topology {
+    nodes: [Node!]!
+    calls: [Call!]!
+    debuggingTrace: DebuggingTrace
+}
+
+# The instance topology based on the given serviceIds
+type ServiceInstanceTopology {
+    nodes: [ServiceInstanceNode!]!
+    calls: [Call!]!
+    debuggingTrace: DebuggingTrace
+}
+
+# The endpoint topology
+type EndpointTopology {
+    nodes: [EndpointNode!]!
+    calls: [Call!]!
+    debuggingTrace: DebuggingTrace
+}
+
+# The process topology
+type ProcessTopology {
+    nodes: [ProcessNode!]!
+    calls: [Call!]!
+    debuggingTrace: DebuggingTrace
+}
+
+# Node in Topology
+type Node {
+    # The service ID of the node.
+    id: ID!
+    # The literal name of the #id.
+    name: String!
+    # The type name may be
+    # 1. The service provider/middleware tech, such as: Tomcat, SpringMVC
+    # 2. Conjectural Service, e.g. MySQL, Redis, Kafka
+    type: String
+    # It is a conjecture node or real node, to represent a service or endpoint.
+    isReal: Boolean!
+    # The layers of the service.
+    layers: [String!]!
+}
+
+# Node in ServiceInstanceTopology
+type ServiceInstanceNode {
+    # The instance id of each node,
+    id: ID!
+    # The literal name of the #id. Instance Name.
+    name: String!
+    # Service id
+    serviceId: ID!
+    # The literal name of the #serviceId.
+    serviceName: String!
+    # [Deprecated]
+    # No type for service instance topology.
+    type: String
+    # It is a conjecture node or real node, to represent an instance.
+    isReal: Boolean!
+}
+
+# Node in EndpointTopology
+type EndpointNode {
+    # The instance id of each node,
+    id: ID!
+    # The literal name of the #id. Endpoint Name
+    name: String!
+    # Service id
+    serviceId: ID!
+    # The literal name of the #serviceId.
+    serviceName: String!
+    # [Deprecated]
+    # No type for service instance topology.
+    type: String
+    # It is a conjuecture node or real node, to represent an instance.
+    isReal: Boolean!
+}
+
+# Node in ProcessTopology
+type ProcessNode {
+    # The process id of each node.
+    id: ID!
+    # Service id
+    serviceId: ID!
+    # The literal name of the #serviceId.
+    serviceName: String!
+    # Service Instance id
+    serviceInstanceId: ID!
+    # The literal name of the #serviceInstanceId.
+    serviceInstanceName: String!
+    # The name of the process
+    name: String!
+    # It's a virtual node or real node.
+    # A unreal node means that the current node is not a process belonging to this instance, but interacting with the processes belonging to the instance.
+    isReal: Boolean!
+}
+
+# The Call represents a directed distributed call,
+# from the `source` to the `target`.
+type Call {
+    source: ID!
+    # The protocol and tech stack used at source side in this distributed call
+    # No value in instance topology and endpoint dependency.
+    sourceComponents: [ID!]!
+    target: ID!
+    # The protocol and tech stack used at target side in this distributed call
+    # No value in instance topology and endpoint dependency.
+    targetComponents: [ID!]!
+    id: ID!
+    # The detect Points of this distributed call.
+    detectPoints: [DetectPoint!]!
+}
+
+# Param, if debug is true will enable the query tracing and return DebuggingTrace in the result.
+extend type Query {
+    # Query the global topology
+    # When layer is specified, the topology of this layer would be queried
+    getGlobalTopology(duration: Duration!, layer: String, debug: Boolean): Topology
+    # Query the topology, based on the given service
+    getServiceTopology(serviceId: ID!, duration: Duration!, debug: Boolean): Topology
+    getServiceTopologyByName(service: ServiceCondition!, duration: Duration!, debug: Boolean): Topology
+    # Query the topology, based on the given services.
+    # `#getServiceTopology` could be replaced by this.
+    getServicesTopology(serviceIds: [ID!]!, duration: Duration!, debug: Boolean): Topology
+    getServicesTopologyByNames(services: [ServiceCondition!]!, duration: Duration!, debug: Boolean): Topology
+    # Query the instance topology, based on the given clientServiceId and serverServiceId
+    getServiceInstanceTopology(clientServiceId: ID!, serverServiceId: ID!, duration: Duration!, debug: Boolean): ServiceInstanceTopology
+    getServiceInstanceTopologyByName(clientService: ServiceCondition!, serverService: ServiceCondition!, duration: Duration!, debug: Boolean): ServiceInstanceTopology
+    # Query the topology, based on the given endpoint
+    getEndpointTopology(endpointId: ID!, duration: Duration!): Topology
+    # v2 of getEndpointTopology
+    getEndpointDependencies(endpointId: ID!, duration: Duration!, debug: Boolean): EndpointTopology
+    getEndpointDependenciesByName(endpoint: EndpointCondition!, duration: Duration!, debug: Boolean): EndpointTopology
+    # Query the topology, based on the given instance
+    getProcessTopology(serviceInstanceId: ID!, duration: Duration!, debug: Boolean): ProcessTopology
+    getProcessTopologyByName(instance: InstanceCondition!, duration: Duration!, debug: Boolean): ProcessTopology
+}

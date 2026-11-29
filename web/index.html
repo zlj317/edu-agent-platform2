@@ -1,0 +1,20 @@
+<!--
+  HTML 入口模板：
+  提供 #app 挂载节点与页面基础 meta（中文语言、移动端视口、站点描述），
+  由 Vite 注入打包后的 JS/CSS 资源。
+-->
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 站点描述，供搜索引擎与分享卡片使用 -->
+    <meta name="description" content="EduAgent Platform · 企业级教育 AI Agent 平台" />
+    <title>EduAgent · 企业级 AI Agent 平台</title>
+  </head>
+  <body>
+    <!-- Vue 应用挂载点，对应 main.ts 中的 app.mount('#app') -->
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,138 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e8f5ef','primaryTextColor':'#0f172a','primaryBorderColor':'#1f7a5c','lineColor':'#64748b'}}}%%
+classDiagram
+  direction LR
+
+  class AuthService {
+    +login(username, password) Map
+    +resolve(token) Session
+    +menus(role) List
+  }
+  class AgentService {
+    +list(tenantId, params) List
+    +detail(id) Map
+    +create(tenantId, body) Map
+    +publish(id) Map
+  }
+  class ChatService {
+    +stream(ChatRequest, StreamSink) void
+    +listConversations(tenantId, userId) List
+    +feedback(messageId, feedback, tenantId, userName) Map
+  }
+  class PromptService {
+    +versions(promptId) List
+    +publish(promptId, body) Map
+    +rollback(promptId, version) Map
+    +diff(promptId, from, to) Map
+  }
+  class KnowledgeService {
+    +bases(tenantId) List
+    +search(query) List
+    +reindex(docId) Map
+    +preview(docId) Map
+  }
+  class ToolRegistryService {
+    +list(tenantId, params) List
+    +invoke(toolId, args, session) ToolResult
+    +approve(approvalId, approved) Map
+    +permissions() Map
+  }
+  class MemoryService {
+    +list(tenantId, params) List
+    +add(tenantId, body) Map
+    +conflicts(tenantId) List
+    +resolve(id, action) Map
+  }
+  class EvalService {
+    +datasets() List
+    +runs() List
+    +createRun(body) Map
+    +leaderboard() List
+  }
+  class BillingService {
+    +summary(params) Map
+    +records(params) Map
+    +quota(body) Map
+  }
+  class AuditService {
+    +page(params) Map
+    +stats() Map
+    +append(record) void
+  }
+  class ObservabilityService {
+    +topology() Map
+    +metrics(points) List
+    +traces(limit) List
+    +alerts() List
+  }
+  class DashboardService
+  class ModelGateway {
+    +invoke(request) ModelResponse
+    +route(modelId, tenantId) ModelProvider
+  }
+  class RulePlanner {
+    +plan(question, context) Plan
+  }
+  class GuardrailService {
+    +checkInput(text) GuardrailVerdict
+    +checkOutput(text) GuardrailVerdict
+  }
+  class LocalEventPublisher
+
+  class ChatModel {
+    <<interface>>
+    +chat(request) ModelResponse
+    +stream(request, sink) void
+  }
+  class Retriever {
+    <<interface>>
+    +retrieve(query) List
+  }
+  class VectorStore {
+    <<interface>>
+    +search(embedding, topK) List
+    +upsert(chunks) void
+  }
+  class ToolProvider {
+    <<interface>>
+    +specs() List
+    +invoke(name, args) ToolResult
+  }
+  class MemoryStore {
+    <<interface>>
+    +load(tenantId, userId) List
+    +save(item) void
+  }
+  class AuditPort {
+    <<interface>>
+    +write(record) void
+  }
+  class ConversationPort {
+    <<interface>>
+    +create(record) void
+    +page(tenantId, userId) List
+  }
+  class UsagePort {
+    <<interface>>
+    +record(usage) void
+  }
+  class TracePort {
+    <<interface>>
+    +append(trace) void
+  }
+
+  ChatService --> RulePlanner
+  ChatService --> KnowledgeService
+  ChatService --> ToolRegistryService
+  ChatService --> MemoryService
+  ChatService --> ModelGateway
+  ChatService --> GuardrailService
+  ChatService --> LocalEventPublisher
+  ModelGateway ..|> ChatModel
+  KnowledgeService ..|> Retriever
+  KnowledgeService --> VectorStore
+  ToolRegistryService ..|> ToolProvider
+  MemoryService ..|> MemoryStore
+  AuditService ..|> AuditPort
+  ChatService --> ConversationPort
+  BillingService --> UsagePort
+  ObservabilityService --> TracePort

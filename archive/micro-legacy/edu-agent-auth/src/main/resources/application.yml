@@ -1,0 +1,59 @@
+# =============================================================
+# 认证服务（edu-agent-auth）运行配置
+# 承载统一登录、会话与菜单权限接口
+# =============================================================
+
+# Web 容器配置
+server:
+  # 认证服务监听端口，网关按 /api/v1/auth 前缀转发至此
+  port: 9081
+  compression:
+    # 开启响应压缩，降低 JSON 响应体积
+    enabled: true
+  servlet:
+    encoding:
+      # 统一字符集，避免中文响应乱码
+      charset: UTF-8
+      enabled: true
+      # 强制覆盖请求与响应的编码声明
+      force: true
+
+spring:
+  application:
+    # 服务名，用于日志与容器编排中的服务标识
+    name: edu-agent-auth
+  datasource:
+    # 独立 H2 文件库：MODE=MySQL 兼容 MySQL 语法；DATABASE_TO_LOWER 统一小写标识符；
+    # AUTO_SERVER=TRUE 允许同库多进程访问；文件路径相对启动工作目录
+    url: jdbc:h2:file:./data/eduagent-auth;MODE=MySQL;DATABASE_TO_LOWER=TRUE;AUTO_SERVER=TRUE
+    # H2 驱动，无需额外安装数据库
+    driver-class-name: org.h2.Driver
+    # 默认内置账号；仅用于本地/演示，生产需替换
+    username: sa
+    # 空密码：H2 本地文件库默认无口令
+    password:
+  sql:
+    init:
+      # 每次启动都执行建表脚本（脚本内均为 IF NOT EXISTS，可重复执行）
+      mode: always
+      # 表结构脚本位置；首次启动自动创建演示库表
+      schema-locations: classpath:db/schema.sql
+      # 脚本按 UTF-8 解析，保证中文注释与种子数据正确
+      encoding: UTF-8
+  threads:
+    virtual:
+      # 启用虚拟线程，提升登录等短请求的并发处理能力
+      enabled: true
+
+# 运维端点：仅暴露健康、信息与指标
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# 日志级别：默认 info
+logging:
+  level:
+    root: info
+    com.eduagent: info

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.eduagent</groupId>
+    <artifactId>edu-agent-platform</artifactId>
+    <version>1.0.0</version>
+    <relativePath>../../pom.xml</relativePath>
+  </parent>
+  <artifactId>edu-agent-module-teaching</artifactId>
+  <packaging>pom</packaging>
+  <name>edu-agent-module-teaching</name>
+  <description>教学模块总目录：api 契约 + server 五层实现（单体与微服务共用）</description>
+  <modules>
+    <module>edu-agent-module-teaching-api</module>
+    <module>edu-agent-module-teaching-server</module>
+  </modules>
+</project>

@@ -1,0 +1,88 @@
+# ============================================================
+# EduAgent 平台 .gitignore
+# 目标：只提交源码、配置、脚本与文档；不提交任何构建产物、依赖与运行时临时文件
+# ============================================================
+
+# ---------- Java / Maven 构建产物 ----------
+# Maven 输出目录（含各业务模块、boot、gateway、archive 内的 target）
+target/
+# 打包产物：可执行 jar、Spring Boot exec jar、war / ear、原始包
+*.jar
+*.war
+*.ear
+*.exec
+*.original
+# 编译中间产物
+*.class
+*.log.jar
+# Maven 辅助文件
+dependency-reduced-pom.xml
+.flattened-pom.xml
+.mvn/timing.properties
+# 构建日志
+mvn-build*.log
+build*.log
+
+# ---------- 前端构建产物与依赖 ----------
+# 依赖
+node_modules/
+# 构建输出
+dist/
+dist-ssr/
+.vite/
+.vite-temp/
+# 缓存与类型检查产物
+.cache/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+# 本地环境覆盖文件（保留 .env / .env.micro 等可共享配置）
+*.local
+.env.local
+.env.*.local
+
+# ---------- 运行时产物与临时目录 ----------
+# 运行时数据（H2 数据库、上传、缓存等）
+/data/
+# 运行日志
+/logs/
+logs/
+*.log
+# 脚本与工作临时目录
+/work/
+/.run/
+/Temp/
+/.screenshots/
+*.tmp
+*.temp
+*.swp
+*~
+# 嵌入式数据库文件
+*.mv.db
+*.trace.db
+*.lock.db
+derby.log
+# JVM 崩溃日志
+hs_err_pid*
+replay_pid*
+
+# ---------- IDE / 编辑器配置 ----------
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+# Eclipse / STS
+.settings/
+.project
+.classpath
+.factorypath
+# VS Code（如需共享团队配置，可单独 git add -f .vscode/settings.json）
+.vscode/
+# 通用 IDE
+*.launch
+
+# ---------- 操作系统临时文件 ----------
+.DS_Store
+Thumbs.db
+Desktop.ini

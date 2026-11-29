@@ -1,0 +1,48 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Microsoft YaHei, PingFang SC, sans-serif','primaryColor':'#e8f5ef','primaryTextColor':'#0f172a','primaryBorderColor':'#1f7a5c','lineColor':'#64748b','secondaryColor':'#eef2ff','tertiaryColor':'#fff7ed'}}}%%
+flowchart TB
+  subgraph CLIENT["接入层"]
+    B["Vue 3 控制台<br/>12 个功能页面"]
+    PX["Nginx / Vite<br/>/api 反向代理"]
+    B --> PX
+  end
+
+  subgraph MONO["单体版 monolith"]
+    BOOT["edu-agent-boot<br/>:8088"]
+    WEB["edu-agent-web<br/>REST · SSE · 鉴权"]
+    KER["edu-agent-kernel<br/>Agent / RAG / MCP / 评测 / 计费 / 审计"]
+    STORE["edu-agent-store<br/>H2 仓储实现"]
+    SPI["edu-agent-spi<br/>领域模型与端口"]
+    COMMON["edu-agent-common<br/>统一响应 · 分页 · 工具"]
+    BOOT --> WEB --> KER
+    KER --> STORE
+    KER --> SPI
+    STORE --> SPI
+    SPI --> COMMON
+  end
+
+  subgraph MICRO["微服务版 micro"]
+    GW["edu-agent-gateway :9080<br/>按域路由 · SSE 流式透传"]
+    S1["edu-agent-auth :9081<br/>登录 · 会话 · 菜单"]
+    S2["edu-agent-catalog :9082<br/>Agent · Prompt"]
+    S3["edu-agent-chat :9083<br/>对话 · SSE"]
+    S4["edu-agent-knowledge :9084<br/>知识库 · 工具 · 记忆"]
+    S5["edu-agent-govern :9085<br/>评测 · 成本 · 审计 · 可观测 · 系统"]
+    GW --> S1 & S2 & S3 & S4 & S5
+  end
+
+  DB[("H2 文件库<br/>MySQL 9.7 / 达梦 DM8")]
+  PX --> BOOT
+  PX --> GW
+  STORE --> DB
+  S1 -.-> DB
+  S2 -.-> DB
+  S3 -.-> DB
+  S4 -.-> DB
+  S5 -.-> DB
+
+  classDef mono fill:#e8f5ef,stroke:#1f7a5c,color:#0f172a
+  classDef micro fill:#eef2ff,stroke:#4f46e5,color:#0f172a
+  classDef data fill:#fff7ed,stroke:#c2410c,color:#0f172a
+  class BOOT,WEB,KER,STORE,SPI,COMMON mono
+  class GW,S1,S2,S3,S4,S5 micro
+  class DB data

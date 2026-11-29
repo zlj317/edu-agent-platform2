@@ -1,0 +1,22 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Microsoft YaHei, PingFang SC, sans-serif','primaryColor':'#eef2ff','primaryTextColor':'#0f172a','primaryBorderColor':'#4f46e5','lineColor':'#64748b'}}}%%
+stateDiagram-v2
+  [*] --> 草稿
+  草稿 --> 待发布 : 提交评测
+  待发布 --> 灰度中 : 门禁通过
+  待发布 --> 草稿 : 门禁未通过
+  灰度中 --> 已发布 : 灰度指标达标
+  灰度中 --> 回滚中 : 指标劣化
+  回滚中 --> 草稿 : 完成回滚
+  已发布 --> 回滚中 : 线上异常
+  已发布 --> 已下线 : 平台管理员下线
+  已下线 --> 灰度中 : 重新发布
+  已发布 --> [*]
+
+  note right of 待发布
+    Recall@5 / nDCG@10 / 引用正确率
+    任一不达标则阻断发布
+  end note
+  note right of 灰度中
+    按租户 / 流量比例放量
+    指标异常自动触发回滚
+  end note

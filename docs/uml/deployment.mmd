@@ -1,0 +1,28 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#e8f5ef','primaryTextColor':'#0f172a','primaryBorderColor':'#1f7a5c','lineColor':'#64748b'}}}%%
+flowchart TB
+  subgraph HOST["物理机 / 云主机 / Docker Host"]
+    subgraph CM["单体版"]
+      CM1["edu-agent-console<br/>Nginx :8080"]
+      CM2["edu-agent-boot :8088<br/>单体进程"]
+      CM3[("命名卷<br/>edu-agent-monolith-data")]
+      CM1 -->|"/api 反向代理"| CM2
+      CM2 --> CM3
+    end
+
+    subgraph CP["微服务版"]
+      CP1["edu-agent-console<br/>Nginx :8080"]
+      CP2["edu-agent-gateway :9080"]
+      CP3["edu-agent-auth :9081"]
+      CP4["edu-agent-catalog :9082"]
+      CP5["edu-agent-chat :9083"]
+      CP6["edu-agent-knowledge :9084"]
+      CP7["edu-agent-govern :9085"]
+      CP8[("各服务独立数据卷")]
+      CP1 -->|"/api 反向代理"| CP2
+      CP2 --> CP3 & CP4 & CP5 & CP6 & CP7
+      CP3 & CP4 & CP5 & CP6 & CP7 --> CP8
+    end
+  end
+
+  USER["浏览器<br/>http://localhost:8080"] --> CM1
+  USER --> CP1

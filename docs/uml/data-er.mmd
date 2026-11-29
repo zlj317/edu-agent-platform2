@@ -1,0 +1,139 @@
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#fff7ed','primaryTextColor':'#0f172a','primaryBorderColor':'#c2410c','lineColor':'#64748b'}}}%%
+erDiagram
+  edu_tenant ||--o{ edu_user : "包含"
+  edu_tenant ||--o{ edu_agent : "拥有"
+  edu_tenant ||--o{ edu_knowledge_base : "拥有"
+  edu_tenant ||--o{ edu_conversation : "隔离"
+  edu_tenant ||--o{ edu_usage_record : "计量"
+  edu_tenant ||--o{ edu_audit_log : "留痕"
+  edu_user ||--o{ edu_conversation : "发起"
+  edu_agent ||--o{ edu_conversation : "服务"
+  edu_agent ||--o{ edu_agent_tool : "绑定"
+  edu_tool ||--o{ edu_agent_tool : "被绑定"
+  edu_prompt ||--o{ edu_prompt_version : "版本"
+  edu_agent }o--|| edu_prompt : "引用"
+  edu_knowledge_base ||--o{ edu_knowledge_document : "包含"
+  edu_knowledge_document ||--o{ edu_document_chunk : "切分"
+  edu_conversation ||--o{ edu_message : "包含"
+  edu_message ||--o{ edu_message_citation : "引用"
+  edu_knowledge_document ||--o{ edu_message_citation : "被引用"
+  edu_eval_dataset ||--o{ edu_eval_run : "评测"
+  edu_eval_run ||--o{ edu_eval_result : "结果"
+  edu_model ||--o{ edu_usage_record : "计费"
+
+  edu_tenant {
+    bigint id PK
+    varchar tenant_code
+    varchar tenant_name
+    varchar plan
+    varchar status
+  }
+  edu_user {
+    bigint id PK
+    bigint tenant_id FK
+    varchar username
+    varchar role
+    varchar status
+  }
+  edu_agent {
+    bigint id PK
+    bigint tenant_id FK
+    varchar agent_code
+    varchar name
+    varchar model
+    varchar prompt_id
+    varchar status
+  }
+  edu_tool {
+    bigint id PK
+    varchar tool_code
+    varchar name
+    varchar risk_level
+    varchar status
+  }
+  edu_prompt {
+    bigint id PK
+    varchar prompt_code
+    varchar name
+    varchar current_version
+  }
+  edu_prompt_version {
+    bigint id PK
+    bigint prompt_id FK
+    varchar version
+    text content
+    varchar status
+  }
+  edu_knowledge_base {
+    bigint id PK
+    bigint tenant_id FK
+    varchar name
+    varchar embedding_model
+  }
+  edu_knowledge_document {
+    bigint id PK
+    bigint kb_id FK
+    varchar title
+    varchar index_status
+    int chunk_count
+  }
+  edu_document_chunk {
+    bigint id PK
+    bigint document_id FK
+    text content
+    varchar vector_id
+  }
+  edu_conversation {
+    bigint id PK
+    bigint tenant_id FK
+    bigint user_id FK
+    varchar agent_id
+    varchar title
+    int message_count
+  }
+  edu_message {
+    bigint id PK
+    bigint conversation_id FK
+    varchar role
+    text content
+    varchar trace_id
+    int tokens
+  }
+  edu_message_citation {
+    bigint id PK
+    bigint message_id FK
+    bigint document_id FK
+    varchar title
+    double score
+  }
+  edu_eval_run {
+    bigint id PK
+    bigint dataset_id FK
+    varchar model
+    double recall5
+    double ndcg10
+    varchar gate_status
+  }
+  edu_usage_record {
+    bigint id PK
+    bigint tenant_id FK
+    varchar model
+    bigint prompt_tokens
+    bigint completion_tokens
+    bigint cost_micros
+  }
+  edu_audit_log {
+    bigint id PK
+    bigint tenant_id FK
+    varchar actor
+    varchar action
+    varchar result
+    varchar created_at
+  }
+  edu_model {
+    bigint id PK
+    varchar model_code
+    varchar provider
+    decimal input_price
+    decimal output_price
+  }

@@ -1,0 +1,53 @@
+# =============================================================
+# 网关服务（edu-agent-gateway）运行配置，端口 9080
+# 目标地址优先从 Nacos 解析，失败回退下方静态端口
+# =============================================================
+
+server:
+  # 网关监听端口；前端控制台与 Nginx 均指向该端口
+  port: 9080
+  compression:
+    enabled: true
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: edu-agent-gateway
+  threads:
+    virtual:
+      enabled: true
+
+# Nacos 服务发现配置
+# 注意：Nacos 3.x 控制台端口（8847）与服务端主端口（8848）是分开的，
+# 客户端注册/发现必须使用服务端主端口 8848；控制台地址仅用于页面跳转与展示。
+eduagent:
+  nacos:
+    server-addr: 127.0.0.1:8848
+    console-url: http://localhost:8847
+    username: ${NACOS_USERNAME:nacos}
+    password: ${NACOS_PASSWORD:nacos}
+    namespace: ""
+    group: DEFAULT_GROUP
+  services:
+    # 静态回退地址（Nacos 无可用实例时使用）
+    system: ${EDUAGENT_SERVICES_SYSTEM:http://127.0.0.1:9081}
+    agent: ${EDUAGENT_SERVICES_AGENT:http://127.0.0.1:9082}
+    chat: ${EDUAGENT_SERVICES_CHAT:http://127.0.0.1:9083}
+    knowledge: ${EDUAGENT_SERVICES_KNOWLEDGE:http://127.0.0.1:9084}
+    govern: ${EDUAGENT_SERVICES_GOVERN:http://127.0.0.1:9085}
+    teaching: ${EDUAGENT_SERVICES_TEACHING:http://127.0.0.1:9086}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    root: info
+    com.eduagent: info

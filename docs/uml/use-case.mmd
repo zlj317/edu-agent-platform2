@@ -1,0 +1,48 @@
+%%{init: {'theme':'base','themeVariables':{'fontFamily':'Microsoft YaHei, PingFang SC, sans-serif','primaryColor':'#eef2ff','primaryTextColor':'#0f172a','primaryBorderColor':'#4f46e5','lineColor':'#64748b'}}}%%
+flowchart LR
+  Admin(["平台管理员"])
+  Ops(["运营管理员"])
+  Teacher(["教师"])
+  Student(["学生"])
+
+  subgraph PLATFORM["EduAgent 平台用例"]
+    UC0["登录 / 菜单权限"]
+    UC1["运营总览"]
+    UC2["Agent 配置与发布"]
+    UC3["Prompt 版本与灰度"]
+    UC4["知识库维护与检索"]
+    UC5["MCP 工具审批与权限"]
+    UC6["记忆管理"]
+    UC7["对话问答（SSE）"]
+    UC8["评测与门禁"]
+    UC9["成本与配额"]
+    UC10["审计日志"]
+    UC11["可观测性"]
+    UC12["租户 / 成员 / 模型配置"]
+  end
+
+  Admin --> UC0
+  Admin --> UC1
+  Admin --> UC2
+  Admin --> UC3
+  Admin --> UC8
+  Admin --> UC9
+  Admin --> UC10
+  Admin --> UC11
+  Admin --> UC12
+  Ops --> UC1
+  Ops --> UC3
+  Ops --> UC5
+  Ops --> UC9
+  Ops --> UC11
+  Teacher --> UC4
+  Teacher --> UC6
+  Teacher --> UC7
+  Teacher --> UC8
+  Student --> UC7
+  Student --> UC6
+  UC7 -.->|"引用 / 触发"| UC4
+  UC7 -.->|"工具调用"| UC5
+  UC7 -.->|"记忆注入"| UC6
+  UC2 -.->|"发布前门禁"| UC8
+  UC3 -.->|"灰度前门禁"| UC8

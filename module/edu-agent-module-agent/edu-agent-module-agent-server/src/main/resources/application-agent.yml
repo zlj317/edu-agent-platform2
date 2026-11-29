@@ -1,0 +1,75 @@
+# =============================================================
+# Agent 资产域服务（edu-agent-agent）运行配置，端口 9082
+# =============================================================
+
+server:
+  # 独立服务端口；网关按 /agents、/prompts、/tools、/memory 前缀转发至此
+  port: 9082
+  compression:
+    enabled: true
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    # Nacos 服务名
+    name: edu-agent-agent
+  main:
+    allow-bean-definition-overriding: true
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/eduagent?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  sql:
+    init:
+      mode: never
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 2s
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: input
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: info
+    com.eduagent: info
+
+eduagent:
+  mybatis:
+    db-type: MYSQL
+  nacos:
+    enabled: true
+    server-addr: 127.0.0.1:8848
+    # Nacos 3.x 控制台端口（仅展示用）；客户端注册/发现仍走服务端主端口 8848
+    console-url: http://localhost:8847
+    username: ${NACOS_USERNAME:nacos}
+    password: ${NACOS_PASSWORD:nacos}
+    namespace: ""
+    group: DEFAULT_GROUP
